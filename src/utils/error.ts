@@ -9,6 +9,15 @@ export class FriendlyError extends Error {
   }
 }
 
+export class ChainNotSupportedError extends FriendlyError {
+  public readonly statusCode = 404;
+
+  constructor(chain: string) {
+    super(`Chain not supported: ${chain}`);
+    this.name = 'ChainNotSupportedError';
+  }
+}
+
 function causeToMessage(cause: unknown, defaultMessage = 'Unknown error'): string {
   if (cause) {
     if (cause instanceof Error) {

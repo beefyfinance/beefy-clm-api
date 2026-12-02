@@ -292,7 +292,7 @@ const getVaultPrice = async (
   vault_address: Address
 ): Promise<VaultPrice | undefined> => {
   const res = await Promise.all(
-    getSdksForChain(chain).map(async sdk =>
+    (await getSdksForChain(chain)).map(async sdk =>
       sdk.VaultPrice({
         vault_address,
       })
@@ -375,7 +375,7 @@ type VaultHarvests = Static<typeof vaultHarvestsSchema>;
 
 const getVaultHarvests = async (chain: ChainId, vault_address: Address): Promise<VaultHarvests> => {
   const res = await Promise.all(
-    getSdksForChain(chain).map(async sdk =>
+    (await getSdksForChain(chain)).map(async sdk =>
       sdk.VaultHarvests({
         vault_address,
       })
@@ -480,7 +480,7 @@ const getVaultHistoricPrices = async (
   since: string
 ): Promise<VaultHistoricPrices | undefined> => {
   const res = await Promise.all(
-    getSdksForChain(chain).map(async sdk =>
+    (await getSdksForChain(chain)).map(async sdk =>
       sdk.VaultHistoricPrices({
         vault_address,
         period: getPeriodSeconds(period),
@@ -544,7 +544,7 @@ const getVaultHistoricPricesRange = async (
   period: Period
 ): Promise<VaultHistoricPricesRange> => {
   const res = await Promise.all(
-    getSdksForChain(chain).map(async sdk =>
+    (await getSdksForChain(chain)).map(async sdk =>
       sdk.VaultHistoricPricesRange({
         vault_address,
         period: getPeriodSeconds(period),
@@ -580,7 +580,7 @@ const getVaultInvestors = async (
   vault_address: Address
 ): Promise<VaultInvestors> => {
   const res = await Promise.all(
-    getSdksForChain(chain).map(async sdk =>
+    (await getSdksForChain(chain)).map(async sdk =>
       paginate({
         fetchPage: ({ skip, first }) =>
           sdk.VaultInvestors({
@@ -692,7 +692,7 @@ const getVaultMoveTicks = async (
   end_time?: string
 ): Promise<MoveTicks> => {
   const res = await Promise.all(
-    getSdksForChain(chain).map(async sdk =>
+    (await getSdksForChain(chain)).map(async sdk =>
       paginate({
         fetchPage: ({ skip, first }) =>
           sdk.VaultMoveTicks({

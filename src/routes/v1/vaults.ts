@@ -204,7 +204,7 @@ const getVaults = async (chain: ChainId, period: Period): Promise<Vaults> => {
   const since = getUnixTime(now) - periodSeconds;
 
   const res = await Promise.all(
-    getSdksForChain(chain).map(sdk =>
+    (await getSdksForChain(chain)).map(sdk =>
       paginate({
         fetchPage: ({ skip, first }) =>
           sdk.Vaults({
@@ -273,7 +273,7 @@ const getManyVaultsHarvests = async (
   vaults: Address[]
 ): Promise<ManyVaultsHarvests> => {
   const res = await Promise.all(
-    getSdksForChain(chain).map(sdk =>
+    (await getSdksForChain(chain)).map(sdk =>
       paginate({
         fetchPage: ({ skip: vaultsSkip, first: vaultsFirst }) =>
           paginate({

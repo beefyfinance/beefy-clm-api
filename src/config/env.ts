@@ -12,3 +12,9 @@ export const API_CORS_ORIGIN: RegExp = new RegExp(
 export const API_RATE_LIMIT = getNumberEnv('API_RATE_LIMIT', 60); // per minute
 export const LOG_LEVEL = getLogLevelEnv('LOG_LEVEL', 'info');
 export const SUBGRAPH_TAG = process.env.SUBGRAPH_TAG || 'latest';
+export const BEEFY_CHAINS_API_URL =
+  process.env.BEEFY_CHAINS_API_URL || 'https://api.beefy.finance/chains';
+export const CHAINS_REFRESH_INTERVAL_MS = getNumberEnv(
+  'CHAINS_REFRESH_INTERVAL_MS',
+  6 * 60 * 60 * 1000 // 6h
+);

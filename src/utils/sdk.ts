@@ -1,11 +1,11 @@
 import { type Static, Type } from '@sinclair/typebox';
 import { GraphQLClient } from 'graphql-request';
 import { isArray } from 'lodash';
-import { type ChainId, allChainIds, chainIdSchema } from '../config/chains';
+import { type ChainId, chainIdSchema, getActiveChainIds, isActiveChainId } from '../config/chains';
 import { SUBGRAPH_TAG } from '../config/env';
 import { type Sdk, getSdk } from '../queries/codegen/sdk';
 import { withTimeout } from './async';
-import { GraphQueryError } from './error';
+import { ChainNotSupportedError, GraphQueryError } from './error';
 import { createCachedFactoryByChainId } from './factory';
 import { getLoggerFor } from './log';
 
@@ -25,9 +25,17 @@ type EndpointSdk = {
   ) => Promise<Awaited<ReturnType<Sdk[key]>> & SdkContext>;
 };
 
-const getAllSdks = () => allChainIds.flatMap(chain => getSdksForChain(chain));
+const getAllSdks = async () =>
+  (await getActiveChainIds()).flatMap(chain => getCachedSdksForChain(chain));
 
-export const getSdksForChain = createCachedFactoryByChainId((chain: ChainId): EndpointSdk[] => {
+export const getSdksForChain = async (chain: ChainId): Promise<EndpointSdk[]> => {
+  if (!(await isActiveChainId(chain))) {
+    throw new ChainNotSupportedError(chain);
+  }
+  return getCachedSdksForChain(chain);
+};
+
+const getCachedSdksForChain = createCachedFactoryByChainId((chain: ChainId): EndpointSdk[] => {
   const configs = [getSubgraphConfig(chain, SUBGRAPH_TAG)];
   if (chain === 'arbitrum') {
     configs.push(getSubgraphConfig(chain, SUBGRAPH_TAG, true));
@@ -80,8 +88,8 @@ export async function executeOnAllSdks<T>(
   fn: (sdk: EndpointSdk) => Promise<T>,
   options: { timeout: number } = { timeout: 30000 }
 ): Promise<AllSdkRes<T>> {
-  const sdks = getAllSdks();
   try {
+    const sdks = await getAllSdks();
     const promises = sdks.map(sdk => withTimeout(fn(sdk), options.timeout));
     const settled = await withTimeout(Promise.allSettled(promises), options.timeout);
     return settled.reduce(
